@@ -35,7 +35,7 @@ annotate!(110, -7, text("drift path", 10, :black))
 
 ## Dataset
 
-To illustrate the idea, we generate a 60-transmission dataset with a linearly drifting path for the transmitter. Since we have an range-independent iso-velocity environment, we can use the `PekerisRayTracer` (otherwise we could use the `RaySolver`):
+To illustrate the idea, we generate a 60-transmission dataset with a linearly drifting path for the transmitter. Since we have an range-independent iso-velocity environment, we can use the `PekerisRayTracer` (otherwise we could use the `RaySolver`). A pilot that falls in a deep null of the channel is too weak to measure, so we limit the transmission loss to 50 dB:
 
 ```{julia}
 #| output: false
@@ -50,7 +50,7 @@ function 𝒴((r, d, f, ρ, c, δ))
   tx = AcousticSource(r, -d, f)
   rx = AcousticReceiver(0.0, -5.0)
   pm = PekerisRayTracer(env)
-  transmission_loss(pm, tx, rx)
+  min(transmission_loss(pm, tx, rx), 50.0)
 end
 
 data = DataFrame([(

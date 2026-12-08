@@ -357,7 +357,7 @@ function impulse_response(pm::AbstractModePropagationModel,
     X[i+1] = acoustic_field(pm, tx1, rx)
   end
   X .*= cispi.(2f * Δt)
-  x = √2 * ifft(X)  # factor of √2 to account for energy only in +ve freq
+  x = ifft(X)
   taper > 0 && (x .*= tukey(length(x), taper))
   if abstime
     x = vcat(zeros(eltype(x), round(Int, Δt * fs)), x)

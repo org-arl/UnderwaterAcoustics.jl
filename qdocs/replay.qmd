@@ -19,18 +19,11 @@ The idea of channel replay was popularized in the underwater domain by the [Wate
 To do channel replay using `UnderwaterAcoustics.jl`, we build a `AbstractAcousticChannel` from the measured TVIR using the `BasebandReplayChannel()` constructor. It can either take in a TVIR as a matrix or load a TVIR from a file or URL, e.g. `uacr://red_1` for `red_1.mat` in version 1.0 of the [UACR](https://uwa-channels.github.io/). Downloaded files are cached in `$XDG_CACHE_HOME/UnderwaterAcoustics.jl` (or `~/.cache/UnderwaterAcoustics.jl`) on Linux and macOS, and in `%LOCALAPPDATA%\UnderwaterAcoustics.jl\cache` on Windows; the `cache` keyword argument sets another directory. Loading from a `.mat` file requires the `MAT` package to be loaded:
 
 ```{julia}
-#| eval: false
 using UnderwaterAcoustics
 using MAT
 using Plots
 
 ch = BasebandReplayChannel("uacr://red_1")
-```
-
-```{julia}
-#| echo: false
-using UnderwaterAcoustics, MAT
-ch = BasebandReplayChannel("red.mat")
 ```
 
 This channel has 3 receiving hydrophones and can replay up to 47.8 seconds of signal through the measured TVIR. The signal must fit within the frequency band that was used to probe the channel (for the `red` channel it is 25 ± 4.8 kHz).
@@ -75,14 +68,8 @@ plot(
 We can also simulate channels with noise. For example, if we wanted white Gaussian noise with standard deviation `σ = 0.1`, we can specify that when loading the channel:
 
 ```{julia}
-#| eval: false
-ch = BasebandReplayChannel("uacr://red_1"; noise=WhiteGaussianNoise(0.1))
-```
-
-```{julia}
-#| echo: false
 #| output: false
-ch = BasebandReplayChannel("red.mat"; noise=WhiteGaussianNoise(0.1))
+ch = BasebandReplayChannel("uacr://red_1"; noise=WhiteGaussianNoise(0.1))
 ```
 
 ```{julia}
@@ -98,14 +85,8 @@ plot(
 The UACR also provides measured ambient noise for each channel, e.g. `uacr://red_noise` for the `red` channel. `ReplayNoise()` loads it as a noise model that reproduces the measured spatial and spectral correlation across the hydrophones, and its impulsiveness if the noise was found to be non-Gaussian. The noise in the file is normalized, so `σ` sets its level:
 
 ```{julia}
-#| eval: false
-ch = BasebandReplayChannel("uacr://red_1"; noise=ReplayNoise("uacr://red_noise"; σ=0.1))
-```
-
-```{julia}
-#| echo: false
 #| output: false
-ch = BasebandReplayChannel("red.mat"; noise=ReplayNoise("red_noise.mat"; σ=0.1))
+ch = BasebandReplayChannel("uacr://red_1"; noise=ReplayNoise("uacr://red_noise"; σ=0.1))
 ```
 
 ```{julia}

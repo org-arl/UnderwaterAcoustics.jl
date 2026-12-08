@@ -256,6 +256,7 @@ end
 end
 
 @testitem "pekeris-modes-ir" begin
+  using SignalAnalysis: fft, ifft
   env = @inferred UnderwaterEnvironment(bathymetry=100, seabed=FluidBoundary(2.492 * 1023, 1.3370 * 1528, 0.01705))
   pm1 = @inferred PekerisModeSolver(env)
   pm2 = @inferred PekerisRayTracer(env; max_bounces=8)
@@ -294,10 +295,29 @@ end
   @test diff(d1) == diff(d2)
   @test ir1[d1] == ir2[d2]
   @test d2 == d2a
-  @test all(abs.(real.(ir2[d2]) - real.(ir2a[d2a])) .< 0.00053)
-  @test all(abs.(imag.(ir2[d2]) - imag.(ir2a[d2a])) .< 0.0003)
+  # the mode impulse response only has positive frequencies
+  X = fft(samples(ir2a))
+  X[length(X)÷2+1:end] .= 0
+  @test all(abs.(samples(ir2)[d2] - ifft(X)[d2a]) .< 1e-4)
   @test length(@inferred(impulse_response(pm1, tx, rx, 8000; ntaps=4096))) == 4096
   @test length(@inferred(impulse_response(pm1, tx, rx, 8000; ntaps=700))) == 700
+end
+
+@testitem "pekeris-modes-channel" begin
+  using Statistics
+  env = UnderwaterEnvironment(bathymetry=50.0, soundspeed=1500.0, seabed=FluidBoundary(1900.0, 1700.0, 0.0))
+  pm = PekerisModeSolver(env)
+  fs = 8000.0
+  f = 1000.0
+  tx = AcousticSource(0.0, -20.0, f)
+  x = sinpi.(2 * f * (0:round(Int, 4fs)-1) ./ fs)
+  steady = round(Int, 2.5fs):round(Int, 3.5fs)
+  for r ∈ [2000.0, 3000.0]
+    rx = AcousticReceiver(r, -30.0)
+    ch = channel(pm, tx, rx, fs; fmin=500.0, fmax=1500.0)
+    y = samples(transmit(ch, x; abstime=true))
+    @test std(y[steady]) / std(x[steady]) ≈ abs(acoustic_field(pm, tx, rx)) rtol=0.05
+  end
 end
 
 @testitem "pekeris-modes-∂" begin

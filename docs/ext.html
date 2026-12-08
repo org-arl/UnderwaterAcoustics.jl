@@ -340,6 +340,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./phase.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Phase convention</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./modes.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">On modal models</span></a>
   </div>
@@ -451,7 +457,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">MyPropagationModel</span>(env, data; kwargs<span class="op">...</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The following methods should be defined for <code>MyPropagationModel</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>acoustic_field</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The acoustic field is represented by complex numbers with amplitude that is related to the source level (<code>spl</code>) and transmission loss, and angle that is related to the acoustic phase at the source frequency.</p>
+<p>The acoustic field is represented by complex numbers with amplitude that is related to the source level (<code>spl</code>) and transmission loss, and angle that is related to the acoustic phase at the source frequency. The phase must follow the <a href="./phase.html">phase convention</a> used by all propagation models.</p>
 <div class="callout callout-style-default callout-tip callout-titled" title="Additional options">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -515,13 +521,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Properties:</p>
 <ul>
 <li><code>t</code> / <code>time</code>: arrival time (s)</li>
-<li><code>ϕ</code> / <code>phasor</code>: complex amplitude</li>
+<li><code>ϕ</code> / <code>phasor</code>: complex amplitude, excluding the phase due to the arrival time</li>
 <li><code>ns</code> / <code>surface_bounces</code>: number of surface bounces</li>
 <li><code>nb</code> / <code>bottom_bounces</code>: number of bottom bounces</li>
 <li><code>θₛ</code> / <code>launch_angle</code>: launch angle at source (rad)</li>
 <li><code>θᵣ</code> / <code>arrival_angle</code>: arrival angle at receiver (rad)</li>
 <li><code>path</code>: ray path (optional, vector of 3-tuples or missing)</li>
 </ul>
+<p>The time dependence is <code>exp(+iωt)</code>, so an arrival contributes <code>ϕ * cis(-ω * t)</code> to the acoustic field at angular frequency <code>ω</code>, and a tap <code>ϕ</code> at delay <code>t</code> to the impulse response.</p>
 <p>The properties are accessible with the short names for brevity, and longer more descriptive names where readability is desired or unicode symbols are undesired.</p>
 </div>
 </div>
@@ -542,6 +549,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>v</code> / <code>group_velocity</code>: group velocity (m/s)</li>
 <li><code>vₚ</code> / <code>phase_velocity</code>: phase velocity (m/s)</li>
 </ul>
+<p>The time dependence is <code>exp(+iωt)</code>, so a mode contributes a term proportional to <code>cis(-kᵣ * r)</code> to the acoustic field at range <code>r</code>. A mode that loses energy with range has a <code>kᵣ</code> with a negative imaginary part.</p>
 <p>The properties are accessible with the short names for brevity, and longer more descriptive names where readability is desired or unicode symbols are undesired.</p>
 </div>
 </div>
@@ -555,6 +563,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container">
 <pre class="juliajulia"><code>impulse_response(pm, tx, rx, fs; abstime=false, ntaps=nothing)</code></pre>
 <p>Compute the impulse response at the receiver <code>rx</code> due to the source <code>tx</code> using propagation model <code>pm</code> at the given sampling frequency <code>fs</code>. If <code>abstime</code> is <code>true</code>, the result is in absolute time from the start of transmission. Otherwise, the result is relative to the earliest arrival time of the signal at the receiver (possibly with some guard period to accommodate acausal response). <code>ntaps</code> specifies the number of taps in the impulse response. If not specified, the number of taps is chosen automatically based on the arrival times.</p>
+<p>The impulse response is for use with complex analytic signals of time dependence <code>exp(+iωt)</code>. Its frequency response at the source frequency is the acoustic field.</p>
 <pre class="juliajulia"><code>impulse_response(pm::AbstractModePropagationModel, tx, rx, fs; kwargs...)</code></pre>
 <p>Compute the impulse response at the receiver <code>rx</code> due to the source <code>tx</code> using propagation model <code>pm</code> at the given sampling frequency <code>fs</code>.</p>
 <p>Several <code>kwargs</code> may be specified:</p>

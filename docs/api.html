@@ -340,6 +340,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./phase.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Phase convention</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./modes.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">On modal models</span></a>
   </div>
@@ -556,13 +562,14 @@ julia&gt; transmission_loss(pm, tx, rx)</code></pre>
 <p>Properties:</p>
 <ul>
 <li><code>t</code> / <code>time</code>: arrival time (s)</li>
-<li><code>ϕ</code> / <code>phasor</code>: complex amplitude</li>
+<li><code>ϕ</code> / <code>phasor</code>: complex amplitude, excluding the phase due to the arrival time</li>
 <li><code>ns</code> / <code>surface_bounces</code>: number of surface bounces</li>
 <li><code>nb</code> / <code>bottom_bounces</code>: number of bottom bounces</li>
 <li><code>θₛ</code> / <code>launch_angle</code>: launch angle at source (rad)</li>
 <li><code>θᵣ</code> / <code>arrival_angle</code>: arrival angle at receiver (rad)</li>
 <li><code>path</code>: ray path (optional, vector of 3-tuples or missing)</li>
 </ul>
+<p>The time dependence is <code>exp(+iωt)</code>, so an arrival contributes <code>ϕ * cis(-ω * t)</code> to the acoustic field at angular frequency <code>ω</code>, and a tap <code>ϕ</code> at delay <code>t</code> to the impulse response.</p>
 <p>The properties are accessible with the short names for brevity, and longer more descriptive names where readability is desired or unicode symbols are undesired.</p>
 </div>
 </div>
@@ -583,6 +590,7 @@ julia&gt; transmission_loss(pm, tx, rx)</code></pre>
 <li><code>v</code> / <code>group_velocity</code>: group velocity (m/s)</li>
 <li><code>vₚ</code> / <code>phase_velocity</code>: phase velocity (m/s)</li>
 </ul>
+<p>The time dependence is <code>exp(+iωt)</code>, so a mode contributes a term proportional to <code>cis(-kᵣ * r)</code> to the acoustic field at range <code>r</code>. A mode that loses energy with range has a <code>kᵣ</code> with a negative imaginary part.</p>
 <p>The properties are accessible with the short names for brevity, and longer more descriptive names where readability is desired or unicode symbols are undesired.</p>
 </div>
 </div>
@@ -607,6 +615,7 @@ julia&gt; transmission_loss(pm, tx, rx)</code></pre>
 <div class="callout-body-container">
 <pre class="juliajulia"><code>acoustic_field(pm, tx, rxs)</code></pre>
 <p>Compute the acoustic field at the receivers <code>rxs</code> due to the source <code>tx</code> using propagation model <code>pm</code>. If <code>rxs</code> denotes a single receiver, the result is a complex scalar. If <code>rxs</code> is an <code>AbstractArray</code>, the result is an array of complex numbers with the same shape as <code>rxs</code>. The amplitude of the field is related to the transmission loss, and the angle is related to the acoustic phase at the source frequency.</p>
+<p>The time dependence is <code>exp(+iωt)</code>, so the field is the frequency response of the channel at the source frequency. A path with delay <code>τ</code> contributes a phase of <code>-ωτ</code>, and the field due to a point source in free space at distance <code>R</code> is proportional to <code>cis(-k * R) / R</code>.</p>
 <pre class="juliajulia"><code>acoustic_field(pm::PekerisRayTracer, tx, rx; mode=:coherent)</code></pre>
 <p>Compute the acoustic field at a receiver <code>rx</code> due to a transmitter <code>tx</code> in the Pekeris waveguide. The field is computed incoherently if <code>mode=:incoherent</code>. Otherwise, the field is computed coherently.</p>
 <pre class="juliajulia"><code>acoustic_field(pm::PekerisModeSolver, tx, rxs; mode=:coherent)</code></pre>
@@ -633,6 +642,7 @@ julia&gt; transmission_loss(pm, tx, rx)</code></pre>
 <div class="callout-body-container">
 <pre class="juliajulia"><code>impulse_response(pm, tx, rx, fs; abstime=false, ntaps=nothing)</code></pre>
 <p>Compute the impulse response at the receiver <code>rx</code> due to the source <code>tx</code> using propagation model <code>pm</code> at the given sampling frequency <code>fs</code>. If <code>abstime</code> is <code>true</code>, the result is in absolute time from the start of transmission. Otherwise, the result is relative to the earliest arrival time of the signal at the receiver (possibly with some guard period to accommodate acausal response). <code>ntaps</code> specifies the number of taps in the impulse response. If not specified, the number of taps is chosen automatically based on the arrival times.</p>
+<p>The impulse response is for use with complex analytic signals of time dependence <code>exp(+iωt)</code>. Its frequency response at the source frequency is the acoustic field.</p>
 <pre class="juliajulia"><code>impulse_response(pm::AbstractModePropagationModel, tx, rx, fs; kwargs...)</code></pre>
 <p>Compute the impulse response at the receiver <code>rx</code> due to the source <code>tx</code> using propagation model <code>pm</code> at the given sampling frequency <code>fs</code>.</p>
 <p>Several <code>kwargs</code> may be specified:</p>

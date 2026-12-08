@@ -147,7 +147,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./modes.html"><b>Notes</b></a></li><li class="breadcrumb-item"><a href="./modes.html">On modal models</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./phase.html"><b>Notes</b></a></li><li class="breadcrumb-item"><a href="./modes.html">On modal models</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -353,6 +353,12 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./phase.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Phase convention</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./modes.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">On modal models</span></a>
   </div>
@@ -403,7 +409,7 @@ window.Quarto = {
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./modes.html"><b>Notes</b></a></li><li class="breadcrumb-item"><a href="./modes.html">On modal models</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./phase.html"><b>Notes</b></a></li><li class="breadcrumb-item"><a href="./modes.html">On modal models</a></li></ol></nav></header>
 
 
 
@@ -420,11 +426,11 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="basic-formulation">Basic formulation</h3>
 <p>Consider a waveguide with the top boundary at <span class="math inline">\(z=0\)</span> and the bottom boundary at <span class="math inline">\(z=-D\)</span>. To keep things simple, we first consider a homogenous seabed modeled as a bottom halfspace below <span class="math inline">\(z=-D\)</span>, and air as a top halfspace above <span class="math inline">\(z=0\)</span>. The acoustic pressure field in the waveguide due to a source of frequency <span class="math inline">\(f\)</span> located at <span class="math inline">\((r=0, z=z_s)\)</span> can be modeled as: <span class="math display">\[
 p(r,z,t) \propto \sum_{m=1}^{\infty} \psi_m(z_s)\psi_m(z)H_0(k_{rm}r)e^{i\omega t},
-\]</span> where <span class="math inline">\(\omega = 2\pi f\)</span> and <span class="math inline">\(H_0(\cdot)\)</span> is the Hankel function. The function <span class="math inline">\(\psi_m(z)\)</span> is a modal function that describes the vertical structure of the acoustic field in the waveguide, and <span class="math inline">\(k_{rm}\)</span> is the radial wavenumber for mode <span class="math inline">\(m\)</span>. Each mode is normalized such that: <span class="math display">\[
+\]</span> where <span class="math inline">\(\omega = 2\pi f\)</span> and <span class="math inline">\(H_0(\cdot)\)</span> is the Hankel function of the second kind, which describes an outgoing wave for the time dependence <span class="math inline">\(e^{i\omega t}\)</span>. The function <span class="math inline">\(\psi_m(z)\)</span> is a modal function that describes the vertical structure of the acoustic field in the waveguide, and <span class="math inline">\(k_{rm}\)</span> is the radial wavenumber for mode <span class="math inline">\(m\)</span>. Each mode is normalized such that: <span class="math display">\[
 \int_{-D}^{0} \psi^2_m(z) \; dz = 1.
 \]</span> We select a scaling factor to ensure transmission loss agrees with the convention used in <span class="citation" data-cites="coa2011">(<a href="#ref-coa2011" role="doc-biblioref">Jensen et al. 2011, sec. 5.2.1</a>)</span>. Further, suppressing the time variability and replacing the Hankel function <span class="math inline">\(H_0(\cdot)\)</span> by its asymptotic approximation, we can write the pressure field as: <span class="math display">\[
 p(r,z) \approx \sqrt\frac{2\pi}{r}e^{-i\pi/4}\sum_{m=1}^{\infty} \psi_m(z_s)\psi_m(z)\frac{e^{-ik_{rm}r}}{\sqrt{k_{rm}}},
-\]</span> where <span class="math inline">\(k_0\)</span> is the wavenumber at the source.</p>
+\]</span> where <span class="math inline">\(k_0\)</span> is the wavenumber at the source. This is the complex conjugate of the expression in <span class="citation" data-cites="coa2011">(<a href="#ref-coa2011" role="doc-biblioref">Jensen et al. 2011, sec. 5.2.1</a>)</span>, which uses the time dependence <span class="math inline">\(e^{-i\omega t}\)</span>. The <a href="./phase.html">phase convention</a> page explains the choice.</p>
 <p>The radial wavenumber <span class="math inline">\(k_{rm}\)</span> and the shape of the mode <span class="math inline">\(\psi_m(z)\)</span> are obtained by solving the following Sturm-Liouville eigenvalue problem with boundary conditions determined by the top and bottom halfspace properties: <span class="math display">\[
 \rho(z)\frac{d}{dz}\left[\frac{1}{\rho(z)}\psi^\prime_m(z)\right] + \left[\frac{\omega^2}{c^2(z)}-k_{rm}^2\right]\psi_m(z) = 0,
 \]</span> where <span class="math inline">\(\psi^\prime_m \equiv d\psi_m/dz\)</span>.</p>

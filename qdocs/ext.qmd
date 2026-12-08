@@ -33,7 +33,7 @@ The following methods should be defined for `MyPropagationModel`:
 ```julia
 acoustic_field
 ```
-The acoustic field is represented by complex numbers with amplitude that is related to the source level (`spl`) and transmission loss, and angle that is related to the acoustic phase at the source frequency.
+The acoustic field is represented by complex numbers with amplitude that is related to the source level (`spl`) and transmission loss, and angle that is related to the acoustic phase at the source frequency. The phase must follow the [phase convention](phase.qmd) used by all propagation models.
 
 ::: {.callout-tip title="Additional options"}
 The `acoustic_field()`, `transmission_loss()`, `arrivals()` and `impulse_response()` methods may support propagation model specific keyword arguments (options) to control finer details of the propagation model.

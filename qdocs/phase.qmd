@@ -1,0 +1,49 @@
+---
+title: "Phase convention"
+engine: julia
+---
+
+## Convention
+
+All propagation models in `UnderwaterAcoustics.jl` and the packages that extend it (`AcousticsToolbox.jl`, `AcousticRayTracers.jl`, `DataDrivenAcoustics.jl`) use the time dependence $e^{+i\omega t}$, where $\omega = 2\pi f$ is the angular frequency. The acoustic pressure is the real part of $p\,e^{+i\omega t}$, where $p$ is the complex number returned by `acoustic_field()`.
+
+With this choice, a wave that travels outward from a point source in free space is
+$$
+p(R) \propto \frac{e^{-ikR}}{R},
+$$
+where $k = \omega/c$ is the wavenumber and $R$ is the distance from the source. A path with delay $\tau$ therefore contributes a phase of $-\omega\tau$ to the field.
+
+This is the convention used in signal processing, and by `SignalAnalysis.jl`: a complex analytic signal has only positive frequencies, and a delay of $\tau$ multiplies its spectrum by $e^{-i\omega\tau}$. The acoustic field is therefore the frequency response of the channel at the source frequency, and can be compared directly with measured channels, such as those replayed by `BasebandReplayChannel`.
+
+## Consequences
+
+The convention fixes the sign of every phase in the API:
+
+- A `RayArrival` with arrival time `t` and phasor `ϕ` contributes `ϕ * cis(-ω * t)` to the acoustic field. The phasor `ϕ` holds the amplitude and all phase changes along the path other than the delay.
+- The impulse response of a ray model has a tap `ϕ` at delay `t` for each arrival. It is meant for convolution with complex analytic signals.
+- A `ModeArrival` with horizontal wavenumber `kᵣ` contributes a term proportional to `cis(-kᵣ * r)` to the acoustic field at range `r`. A mode that loses energy as it travels has a `kᵣ` with a negative imaginary part.
+- A total reflection beyond the critical angle has a positive phase.
+- A ray that passes through a caustic gains a phase of $+\pi/2$.
+- A medium with absorption has a wavenumber with a negative imaginary part.
+
+As an example, consider water with a sound speed of 1500 m/s over a seabed with a sound speed of 1700 m/s and a relative density of 1.9. A ray that meets the seabed at 80° from the normal is beyond the critical angle of 61.9°, and is totally reflected:
+```{julia}
+using UnderwaterAcoustics
+r = reflection_coef(deg2rad(80.0), 1.9, 1700 / 1500)
+abs(r), rad2deg(angle(r))
+```
+
+## Other conventions
+
+Some texts and models use the time dependence $e^{-i\omega t}$ instead. Every complex quantity is then the complex conjugate of the one defined here: an outgoing wave is $e^{+ikR}/R$, a total reflection has a negative phase, and a caustic adds a phase of $-\pi/2$. Both conventions describe the same physics, as long as one of them is used throughout.
+
+@coa2011 use the time dependence $e^{-i\omega t}$. Where our implementation or documentation is based on an equation from that book, we use the complex conjugate of the equation, obtained by replacing $i$ with $-i$. Equations that only involve real quantities, such as ray paths and amplitudes, are the same in both conventions.
+
+Among the models supported through `AcousticsToolbox.jl`, Bellhop and Kraken produce output with the time dependence $e^{+i\omega t}$, and ORCA with $e^{-i\omega t}$. The `Orca` propagation model converts its results, so all models return fields, arrivals and modes that follow the convention on this page.
+
+## Extensions
+
+A new propagation model must follow the same convention. Two checks are useful when writing one:
+
+- For a ray model, the sum of `ϕ * cis(-ω * t)` over the arrivals should agree with the coherent acoustic field as a complex number, not only in magnitude.
+- The acoustic field should agree in phase with another model, such as `PekerisRayTracer` or `PekerisModeSolver`, in an environment that both support.

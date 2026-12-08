@@ -225,6 +225,36 @@ end
   @test vec(x) ≈ y atol=0.1
 end
 
+@testitem "pekeris-phase" begin
+  using Statistics
+  f = 1000.0
+  ω = 2π * f
+  phase_error(x, y) = abs(rad2deg(angle(x / y)))
+  deep = UnderwaterEnvironment(bathymetry=5000.0, soundspeed=1500.0, seabed=FluidBoundary(water_density(), 1500.0, 0.0))
+  x = acoustic_field(PekerisRayTracer(deep; max_bounces=0), AcousticSource(0.0, -2500.0, f), AcousticReceiver(100.0, -2500.0))
+  @test phase_error(x, cis(-ω * 100.0 / 1500.0)) < 1e-6
+  env = UnderwaterEnvironment(bathymetry=50.0, soundspeed=1500.0, seabed=FluidBoundary(1900.0, 1700.0, 0.0))
+  tx = AcousticSource(0.0, -20.0, f)
+  rxs = [AcousticReceiver(r, -30.0) for r ∈ 100.0:100.0:5000.0]
+  rays = PekerisRayTracer(env; max_bounces=32)
+  modes = PekerisModeSolver(env)
+  x_rays = [acoustic_field(rays, tx, rx) for rx ∈ rxs]
+  x_modes = [acoustic_field(modes, tx, rx) for rx ∈ rxs]
+  x_sum = [sum(a -> a.ϕ * cis(-ω * a.t), arrivals(rays, tx, rx)) for rx ∈ rxs]
+  @test x_sum ≈ x_rays
+  @test median(phase_error.(x_rays, x_modes)) < 15
+  @test median(phase_error.(x_rays, conj.(x_modes))) > 45
+  @test all(a -> imag(a.kᵣ) < 0, arrivals(modes, tx, rxs[1]))
+  fs = 8000.0
+  response(h) = sum(h[n] * cis(-ω * (n - 1) / fs) for n ∈ eachindex(h))
+  rxs = rxs[5:5:50]
+  h_rays = [samples(impulse_response(rays, tx, rx, fs; abstime=true)) for rx ∈ rxs]
+  h_modes = [samples(impulse_response(modes, tx, rx, fs; abstime=true, fmin=500.0, fmax=1500.0)) for rx ∈ rxs]
+  @test response.(h_rays) ≈ x_rays[5:5:50] rtol=0.01
+  @test median(phase_error.(response.(h_modes), x_modes[5:5:50])) < 30
+  @test median(phase_error.(response.(h_modes), conj.(x_modes[5:5:50]))) > 45
+end
+
 @testitem "pekeris-modes-ir" begin
   env = @inferred UnderwaterEnvironment(bathymetry=100, seabed=FluidBoundary(2.492 * 1023, 1.3370 * 1528, 0.01705))
   pm1 = @inferred PekerisModeSolver(env)

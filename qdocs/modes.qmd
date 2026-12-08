@@ -12,7 +12,7 @@ Consider a waveguide with the top boundary at $z=0$ and the bottom boundary at $
 $$
 p(r,z,t) \propto \sum_{m=1}^{\infty} \psi_m(z_s)\psi_m(z)H_0(k_{rm}r)e^{i\omega t},
 $$
-where $\omega = 2\pi f$ and $H_0(\cdot)$ is the Hankel function. The function $\psi_m(z)$ is a modal function that describes the vertical structure of the acoustic field in the waveguide, and $k_{rm}$ is the radial wavenumber for mode $m$. Each mode is normalized such that:
+where $\omega = 2\pi f$ and $H_0(\cdot)$ is the Hankel function of the second kind, which describes an outgoing wave for the time dependence $e^{i\omega t}$. The function $\psi_m(z)$ is a modal function that describes the vertical structure of the acoustic field in the waveguide, and $k_{rm}$ is the radial wavenumber for mode $m$. Each mode is normalized such that:
 $$
 \int_{-D}^{0} \psi^2_m(z) \; dz = 1.
 $$
@@ -20,7 +20,7 @@ We select a scaling factor to ensure transmission loss agrees with the conventio
 $$
 p(r,z) \approx \sqrt\frac{2\pi}{r}e^{-i\pi/4}\sum_{m=1}^{\infty} \psi_m(z_s)\psi_m(z)\frac{e^{-ik_{rm}r}}{\sqrt{k_{rm}}},
 $$
-where $k_0$ is the wavenumber at the source.
+where $k_0$ is the wavenumber at the source. This is the complex conjugate of the expression in [@coa2011, §5.2.1], which uses the time dependence $e^{-i\omega t}$. The [phase convention](phase.qmd) page explains the choice.
 
 The radial wavenumber $k_{rm}$ and the shape of the mode $\psi_m(z)$ are obtained by solving the following Sturm-Liouville eigenvalue problem with boundary conditions determined by the top and bottom halfspace properties:
 $$

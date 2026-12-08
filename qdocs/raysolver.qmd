@@ -28,6 +28,8 @@ tools such as `ForwardDiff`. Its implementation is largely based on the descript
 
 - Jensen, Kuperman, Porter & Schmidt, "Computational Ocean Acoustics," Springer New York, NY, 2011.
 
+The book uses the time dependence $e^{-i\omega t}$, whereas `RaySolver` follows the [phase convention](phase.qmd) of `UnderwaterAcoustics.jl`. Where an equation from the book carries a phase, `RaySolver` uses its complex conjugate.
+
 ## Example
 
 ```{julia}

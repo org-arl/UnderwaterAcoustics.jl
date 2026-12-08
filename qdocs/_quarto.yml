@@ -46,6 +46,7 @@ website:
     - text: "---"
     - section: <b>Notes</b>
       contents:
+      - phase.qmd
       - modes.qmd
     - text: "---"
     - section: <b>Related tools</b>

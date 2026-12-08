@@ -58,6 +58,10 @@ end
   @test @inferred(in_dB(abs(reflection_coef(0.0, 1.195, 1.0179, 0.02158)))) ≈ -20 atol=0.5
   @test @inferred(in_dB(abs(reflection_coef(1.22, 1.149, 0.9873, 0.00386)))) ≈ -32 atol=0.5
   @test @inferred(in_dB(abs(reflection_coef(69°, 1.149, 0.9873, 0.00386)))) ≈ -32 atol=0.5
+  r = @inferred reflection_coef(80°, 1.9, 1700.0/1500.0, 0.0)
+  @test abs(r) ≈ 1.0
+  @test rad2deg(angle(r)) ≈ 105.94 atol=0.01
+  @test rad2deg(angle(reflection_coef(80°, 1.9, 1700.0/1500.0, 1e-6))) ≈ 105.94 atol=0.01
 end
 
 @testitem "surface_reflection_coef" setup=[BasicSetup] begin

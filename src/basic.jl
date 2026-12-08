@@ -131,10 +131,14 @@ Compute complex reflection coefficient at a fluid-fluid boundary, given:
 
 Implementation based on Brekhovskikh & Lysanov. Dimensionless absorption
 coefficient based on APL-UW Technical Report 9407.
+
+The time dependence is `exp(+iωt)`, so total reflection beyond the critical
+angle has a positive phase. For example, a seabed with `ρᵣ = 1.9` and
+`cᵣ = 1700/1500` reflects a ray at `θ = 80°` with a phase of +105.94°.
 """
 function reflection_coef(θ, ρᵣ, cᵣ, δ=0.0)
   θ = in_units(u"rad", θ)
-  n = Complex(1.0, -δ) / cᵣ          # negative sign needed for agreement with Bellhop
+  n = Complex(1.0, -δ) / cᵣ
   t1 = ρᵣ * cos(θ)
   t2 = n*n - sin(θ)^2
   t3 = √abs(t2) * cis(angle(t2)/2)   # ForwardDiff friendly complex √

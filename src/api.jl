@@ -49,12 +49,16 @@ Type representing a single acoustic ray arrival.
 
 Properties:
 - `t` / `time`: arrival time (s)
-- `ϕ` / `phasor`: complex amplitude
+- `ϕ` / `phasor`: complex amplitude, excluding the phase due to the arrival time
 - `ns` / `surface_bounces`: number of surface bounces
 - `nb` / `bottom_bounces`: number of bottom bounces
 - `θₛ` / `launch_angle`: launch angle at source (rad)
 - `θᵣ` / `arrival_angle`: arrival angle at receiver (rad)
 - `path`: ray path (optional, vector of 3-tuples or missing)
+
+The time dependence is `exp(+iωt)`, so an arrival contributes `ϕ * cis(-ω * t)`
+to the acoustic field at angular frequency `ω`, and a tap `ϕ` at delay `t` to
+the impulse response.
 
 The properties are accessible with the short names for brevity, and longer more
 descriptive names where readability is desired or unicode symbols are undesired.
@@ -105,6 +109,10 @@ Properties:
 - `ψ(z)` / `mode_function`: mode function
 - `v` / `group_velocity`: group velocity (m/s)
 - `vₚ` / `phase_velocity`: phase velocity (m/s)
+
+The time dependence is `exp(+iωt)`, so a mode contributes a term proportional
+to `cis(-kᵣ * r)` to the acoustic field at range `r`. A mode that loses energy
+with range has a `kᵣ` with a negative imaginary part.
 
 The properties are accessible with the short names for brevity, and longer more
 descriptive names where readability is desired or unicode symbols are undesired.
@@ -164,6 +172,11 @@ complex scalar. If `rxs` is an `AbstractArray`, the result is an array of
 complex numbers with the same shape as `rxs`. The amplitude of the field is
 related to the transmission loss, and the angle is related to the acoustic phase
 at the source frequency.
+
+The time dependence is `exp(+iωt)`, so the field is the frequency response of
+the channel at the source frequency. A path with delay `τ` contributes a phase
+of `-ωτ`, and the field due to a point source in free space at distance `R`
+is proportional to `cis(-k * R) / R`.
 """
 function acoustic_field(pm, tx, rxs::AbstractArray; kwargs...)
   tmap(rx -> acoustic_field(pm, tx, rx; kwargs...), rxs)
@@ -191,6 +204,10 @@ the result is relative to the earliest arrival time of the signal at the receive
 (possibly with some guard period to accommodate acausal response). `ntaps`
 specifies the number of taps in the impulse response. If not specified, the
 number of taps is chosen automatically based on the arrival times.
+
+The impulse response is for use with complex analytic signals of time dependence
+`exp(+iωt)`. Its frequency response at the source frequency is the acoustic
+field.
 """
 function impulse_response end
 
@@ -316,6 +333,9 @@ abstract type AbstractAcousticBoundary end
 Compute the complex reflection coefficient at a fluid-fluid boundary of type
 `bc` at incidence angle `θ` and `frequency`. The density and sound speed in
 the water are given by `ρ` and `c`, respectively.
+
+The time dependence is `exp(+iωt)`, so total reflection beyond the critical
+angle has a positive phase.
 """
 function reflection_coef(bc::AbstractAcousticBoundary, frequency, θ)
   reflection_coef(bc::AbstractAcousticBoundary, frequency, θ, water_density(), soundspeed())
